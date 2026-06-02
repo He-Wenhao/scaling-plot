@@ -1,0 +1,10 @@
+# scratch / run dirs
+_orca_scratch/
+_train_scratch/
+__pycache__/
+.ipynb_checkpoints/
+
+# logs and SLURM job output
+*.log
+*.err
+*.out
