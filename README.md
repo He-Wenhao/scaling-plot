@@ -1,5 +1,9 @@
 # Parallel scaling plot (INCITE narrative)
 
+![Parallel scaling figure](fig_parallel_scaling.png)
+
+*Full-resolution vector version: [`fig_parallel_scaling.pdf`](fig_parallel_scaling.pdf).*
+
 A two-panel **strong-scaling** figure showing why the campaign needs many
 CPUs and many GPUs in parallel. Both panels plot wall-clock time-to-solution
 vs processor count (log-log); the gap between the *serial* (1-processor) line
