@@ -4,7 +4,14 @@ _train_scratch/
 __pycache__/
 .ipynb_checkpoints/
 
+# generated benchmark corpus (rebuild with: python make_mini_dataset.py)
+# the 10-molecule seed in dataset_seed/ IS committed.
+dataset/
+
 # logs and SLURM job output
 *.log
 *.err
 *.out
+
+# results backups created by the sweep drivers
+*.csv.bak

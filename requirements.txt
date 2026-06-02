@@ -1,0 +1,17 @@
+# Python deps for the scaling benchmark + plot.
+# Versions are those used on Perlmutter (NERSC `module load pytorch/2.6.0-1`);
+# nearby versions should also work.  torch_cluster / torch_scatter must match
+# your torch + CUDA build (install from the pyg wheel index).
+torch==2.6.0
+e3nn==0.4.4
+torch_cluster==1.6.3
+torch_scatter==2.1.2
+periodictable==2.1.0
+numpy>=2.0
+scipy>=1.13
+tqdm>=4.60
+matplotlib>=3.8
+
+# External (NOT pip): ORCA 6.0 for the CPU data-generation benchmark only.
+#   Download from https://orcaforum.kofo.mpg.de/ and set ORCA_BIN=/path/to/orca
+#   The GPU training benchmark does not need ORCA.

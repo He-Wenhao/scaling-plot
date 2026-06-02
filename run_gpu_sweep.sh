@@ -10,8 +10,9 @@ set -e
 cd "$(dirname "${BASH_SOURCE[0]}")"
 S=submit_train_gpu.sh
 
-# fresh results file so the sweep is self-contained
-rm -f results/gpu_train_scaling.csv
+# fresh results file so the sweep is self-contained (the committed reference
+# numbers, if present, are kept as .bak)
+mv -f results/gpu_train_scaling.csv results/gpu_train_scaling.csv.bak 2>/dev/null || true
 
 sbatch -J ws1  -N1 --gpus-per-node=1 --export=ALL,NPROC_PER_NODE=1 "$S"
 sbatch -J ws2  -N1 --gpus-per-node=2 --export=ALL,NPROC_PER_NODE=2 "$S"

@@ -6,6 +6,12 @@ heads) and the *real* DDP training step on a fixed dataset, swept over
 
     world_size = 1, 2, 4, 8, 16  GPUs (NVIDIA A100, Perlmutter).
 
+This is the self-contained (portable) edition: the model code lives in the
+bundled ``src/`` and the corpus is the bundled ``dataset/P_S_Cl_bench`` (10
+representative molecules replicated to a fixed size by make_mini_dataset.py).
+It measures the *parallel-scaling shape*; absolute throughput is
+machine-dependent and not expected to match the original Perlmutter run.
+
 Strong scaling: the dataset is a fixed size D.  The data loader splits it
 across ranks (D/W molecules per rank) and every rank runs the same fixed
 number of mini-batches per epoch -- so the *total* work per epoch is fixed
@@ -23,7 +29,6 @@ Warm-up epochs (CUDA init, autotune, caching allocator) are discarded; the
 timed region is barrier-synchronized and reports the slowest rank.
 """
 import csv
-import importlib.util
 import os
 import sys
 import time
@@ -32,7 +37,7 @@ import torch
 import torch.distributed as dist
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+ROOT = HERE  # self-contained: model code and dataset are bundled here
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 # e3nn constants.pt needs slice allowlisted under torch 2.6
@@ -43,15 +48,7 @@ from model.xyz2graph import sampler  # noqa: E402
 from train import trainer           # noqa: E402
 from util_basis import read_basis    # noqa: E402
 
-
-def _load_params(config_path):
-    """Reuse models/v8/run_train.py:load_params so the config is parsed
-    exactly as in production (backbone cfg casting, OPS, etc.)."""
-    rt_path = os.path.join(ROOT, "models", "v8", "run_train.py")
-    spec = importlib.util.spec_from_file_location("v8_run_train", rt_path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.load_params(config_path)
+from bench_load_params import load_params as _load_params  # noqa: E402
 
 
 def main():
