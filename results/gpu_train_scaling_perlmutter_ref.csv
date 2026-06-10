@@ -1,0 +1,3 @@
+world_size,per_epoch_sec,total_molecules,throughput_mol_per_s
+1,11.1932,1920,171.53
+2,6.8156,1920,281.71

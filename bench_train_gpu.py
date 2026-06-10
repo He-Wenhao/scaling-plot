@@ -63,14 +63,21 @@ def main():
     params = _load_params(config_path)
     params["world_size"] = world_size
 
+    # Backend: nccl (RCCL on ROCm) for real GPU gradient all-reduce; override
+    # with BENCH_BACKEND=gloo for a CPU-side all-reduce. Set the CUDA device
+    # BEFORE init_process_group so the nccl/RCCL communicator binds correctly.
+    backend = os.environ.get(
+        "BENCH_BACKEND", "nccl" if torch.cuda.is_available() else "gloo")
     if world_size > 1:
-        dist.init_process_group("gloo")
-        rank = dist.get_rank()
         device = local_rank % max(1, torch.cuda.device_count())
+        if torch.cuda.is_available():
+            torch.cuda.set_device(device)
+        dist.init_process_group(backend)
+        rank = dist.get_rank()
     else:
         device = 0
-    if torch.cuda.is_available():
-        torch.cuda.set_device(device)
+        if torch.cuda.is_available():
+            torch.cuda.set_device(device)
 
     OPS = params["OPS"]
     scaling = params["scaling"]
@@ -141,12 +148,16 @@ def main():
         dist.barrier()
     elapsed = time.time() - t0
 
-    # slowest rank = effective wall clock; total molecules = sum over ranks
+    # slowest rank = effective wall clock; total molecules = sum over ranks.
+    # Reduce on the GPU device when the backend is nccl/RCCL (which has no CPU
+    # backend); gloo can reduce CPU tensors directly.
     if world_size > 1:
-        el = torch.tensor([elapsed], dtype=torch.float64)
+        red_dev = (f"cuda:{device}" if (backend == "nccl" and torch.cuda.is_available())
+                   else "cpu")
+        el = torch.tensor([elapsed], dtype=torch.float64, device=red_dev)
         dist.all_reduce(el, op=dist.ReduceOp.MAX)
         elapsed = float(el.item())
-        nt = torch.tensor([float(n_local)], dtype=torch.float64)
+        nt = torch.tensor([float(n_local)], dtype=torch.float64, device=red_dev)
         dist.all_reduce(nt, op=dist.ReduceOp.SUM)
         total_mol = float(nt.item())
     else:

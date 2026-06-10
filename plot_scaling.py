@@ -91,11 +91,13 @@ def main():
            "CPU cores (MPI ranks)",
            "(a) Data generation: one CCSD(T)/cc-pVDZ label", unit="s")
     _panel(ax[1], n_gpu, t_gpu,
-           "GPUs (A100, data-parallel)",
+           "GPUs (AMD MI100, data-parallel)",
            "(b) Model training: wall time per epoch", unit="s")
 
-    fig.suptitle("Strong scaling of the two campaign bottlenecks "
-                 "(measured on Perlmutter)", fontsize=11, y=1.02)
+    fig.suptitle("Strong scaling of the two campaign bottlenecks\n"
+                 "(a) ORCA CPU reference (Perlmutter)   "
+                 "(b) eSEN training on NCSA Delta AMD MI100",
+                 fontsize=10, y=1.04)
     fig.tight_layout()
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(HERE, f"fig_parallel_scaling.{ext}"),
